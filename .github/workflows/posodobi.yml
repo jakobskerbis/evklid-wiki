@@ -1,0 +1,35 @@
+name: Posodobi wiki iz Evklida
+# Vsako uro prenese mapo docs/ iz javnega repozitorija jakobskerbis/Evklid (veja main)
+# in jo shrani sem. Obsidian na telefonu ta repozitorij potegne ob vsakem odprtju.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: posodobi
+  cancel-in-progress: false
+jobs:
+  posodobi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prenesi docs/ iz Evklida
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/jakobskerbis/Evklid.git "$RUNNER_TEMP/evklid"
+          git -C "$RUNNER_TEMP/evklid" sparse-checkout set docs
+          test -f "$RUNNER_TEMP/evklid/docs/wiki/Domov.md"
+          rsync -a --delete \
+            --exclude /.git --exclude /.github --exclude /.gitignore --exclude /README.md \
+            --exclude /.obsidian --exclude /wiki/zapiski \
+            "$RUNNER_TEMP/evklid/docs/" ./
+          echo "VIR=$(git -C "$RUNNER_TEMP/evklid" rev-parse --short HEAD)" >> "$GITHUB_ENV"
+      - name: Shrani, če se je kaj spremenilo
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "Ni sprememb."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Wiki iz Evklida $VIR"
+          git push
