@@ -23,7 +23,7 @@ jobs:
           test -f "$RUNNER_TEMP/evklid/docs/wiki/Domov.md"
           rsync -a --delete \
             --exclude /.git --exclude /.github --exclude /.gitignore --exclude /README.md \
-            --exclude /.obsidian --exclude /wiki/zapiski \
+            --exclude /.obsidian --include /wiki/zapiski/README.md --exclude '/wiki/zapiski/*' \
             "$RUNNER_TEMP/evklid/docs/" ./
           echo "VIR=$(git -C "$RUNNER_TEMP/evklid" rev-parse --short HEAD)" >> "$GITHUB_ENV"
       - name: Shrani, če se je kaj spremenilo

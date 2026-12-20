@@ -1,3 +1,4 @@
-# Nastavitve Obsidiana in tvoji zapiski ostanejo samo na tvoji napravi.
+# Nastavitve Obsidiana in tvoji zapiski ostanejo samo na tvoji napravi (README zapiskov je iz Evklida).
 .obsidian/
-wiki/zapiski/
+wiki/zapiski/*
+!wiki/zapiski/README.md
